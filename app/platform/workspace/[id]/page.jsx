@@ -181,6 +181,9 @@ export default function WorkspaceDetailPage() {
               typeOptions={typeOptions}
               onChangeType={setAssetType}
               onSync={syncAsset}
+              dates={dates}
+              onShowDeadlines={() => setActiveTab("deadlines")}
+              onRescanDates={rescanDates}
             />
           </div>
         )}

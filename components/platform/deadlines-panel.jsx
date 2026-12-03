@@ -23,6 +23,7 @@ const KIND_LABEL = {
   effective: "Effective",
   signed: "Signed",
   last_review: "Last review",
+  due: "Due",
   review_due: "Review due",
   expiry: "Expires",
   completion: "Completed",

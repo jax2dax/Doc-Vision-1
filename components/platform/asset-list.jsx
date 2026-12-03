@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FileDeadlines } from "@/components/platform/file-deadlines";
 
 const STATUS_LABEL = {
   pending: { text: "Queued", className: "text-muted-foreground" },
@@ -20,10 +21,18 @@ function ago(iso) {
   return `${Math.round(mins / 1440)} d ago`;
 }
 
-export function AssetList({ assets, onDelete, typeOptions = [], onChangeType, onSync }) {
+/**
+ * @param {object[]} [dates] rows from document_dates; each file's deadlines are shown in its row
+ * @param {() => void} [onShowDeadlines] opens the full Due dates view
+ * @param {(assetId: string) => Promise<unknown>} [onRescanDates] re-reads one file's dates
+ */
+export function AssetList({ assets, onDelete, typeOptions = [], onChangeType, onSync, dates, onShowDeadlines, onRescanDates }) {
   const [deletingId, setDeletingId] = useState(null);
   const [syncingId, setSyncingId] = useState(null);
   const [syncError, setSyncError] = useState(null);
+
+  const datesByAsset = {};
+  for (const d of dates ?? []) (datesByAsset[d.asset_id] ??= []).push(d);
 
   if (assets.length === 0) {
     return <p className="border-y border-border py-8 text-center text-sm text-muted-foreground">No files yet.</p>;
@@ -49,6 +58,13 @@ export function AssetList({ assets, onDelete, typeOptions = [], onChangeType, on
                 </p>
               )}
               {syncError?.id === asset.id && <p className="text-xs text-destructive">{syncError.message}</p>}
+              {dates && asset.status === "ready" && (
+                <FileDeadlines
+                  dates={datesByAsset[asset.id] ?? []}
+                  onShowAll={onShowDeadlines}
+                  onRescan={onRescanDates ? () => onRescanDates(asset.id) : undefined}
+                />
+              )}
             </div>
 
             {typeOptions.length > 0 && (
